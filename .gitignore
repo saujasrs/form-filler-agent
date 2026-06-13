@@ -1,0 +1,8 @@
+.next
+node_modules
+dev.db
+dev.db-journal
+.env
+.env.local
+next-dev*.log
+public/screenshots/*.png

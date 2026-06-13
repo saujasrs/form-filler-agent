@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model CustomerProfile {
+  id               String          @id @default(cuid())
+  firstName        String
+  lastName         String
+  email            String
+  phone            String
+  address          String
+  dateOfBirth      DateTime
+  employmentStatus String
+  annualIncome     Int
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  automationRuns   AutomationRun[]
+}
+
+model TargetForm {
+  id              String          @id @default(cuid())
+  name            String
+  url             String
+  description     String?
+  submitMode      String          @default("STOP_BEFORE_SUBMIT")
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  fieldMappings   FieldMapping[]
+  automationRuns  AutomationRun[]
+}
+
+model FieldMapping {
+  id           String     @id @default(cuid())
+  targetFormId String
+  targetForm   TargetForm @relation(fields: [targetFormId], references: [id], onDelete: Cascade)
+  masterField  String
+  targetField  String
+  targetLabel  String?
+  confidence   Float      @default(0.75)
+  approved     Boolean    @default(false)
+  source       String     @default("seed")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([targetFormId, masterField, targetField])
+}
+
+model AutomationRun {
+  id                String          @id @default(cuid())
+  customerProfileId String
+  customerProfile   CustomerProfile @relation(fields: [customerProfileId], references: [id], onDelete: Cascade)
+  targetFormId      String
+  targetForm        TargetForm      @relation(fields: [targetFormId], references: [id], onDelete: Cascade)
+  status            String          @default("PENDING")
+  fieldsFilled      Int             @default(0)
+  fieldsTotal       Int             @default(0)
+  formsCompleted    Int             @default(0)
+  timeSavedSeconds  Int             @default(0)
+  durationMs        Int             @default(0)
+  screenshotPath    String?
+  logs              Json?
+  error             String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
